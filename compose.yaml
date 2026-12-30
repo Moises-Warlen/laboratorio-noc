@@ -67,6 +67,17 @@ services:
     volumes:
       # Pasta vazia, só para o agente enxergar o disco usado pelo Docker.
       - disco:/dados
+      # Disco pequeno, de 100 MB, para encher de propósito sem risco.
+      - disco-de-teste:/teste
+
+  # Site simples, para derrubar de propósito e ver o alerta.
+  site:
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+    ports:
+      - "127.0.0.1:18082:80"
 
   # Grafana: mostra os dados do Zabbix em painéis.
   grafana:
@@ -91,3 +102,8 @@ volumes:
   dados-do-banco:
   dados-do-grafana:
   disco:
+  disco-de-teste:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=100m
