@@ -1,4 +1,4 @@
-# Laboratório NOC, etapa 1: Zabbix com PostgreSQL.
+# Laboratório NOC: Zabbix, PostgreSQL e Grafana.
 # As senhas vêm do arquivo .env (veja o .env.example).
 
 services:
@@ -52,5 +52,42 @@ services:
       # 127.0.0.1 = só este computador consegue abrir.
       - "127.0.0.1:18081:8080"
 
+  # Agente: lê CPU, memória e disco do Linux onde o Docker roda.
+  # Divide a rede com o servidor, por isso o Zabbix o encontra em 127.0.0.1.
+  agente:
+    image: zabbix/zabbix-agent2:alpine-7.0.33
+    restart: unless-stopped
+    network_mode: service:zabbix-servidor
+    depends_on:
+      - zabbix-servidor
+    environment:
+      ZBX_HOSTNAME: Zabbix server
+      ZBX_SERVER_HOST: 127.0.0.1
+      ZBX_ACTIVE_ALLOW: "false"
+    volumes:
+      # Pasta vazia, só para o agente enxergar o disco usado pelo Docker.
+      - disco:/dados
+
+  # Grafana: mostra os dados do Zabbix em painéis.
+  grafana:
+    image: grafana/grafana:13.4.1
+    restart: unless-stopped
+    depends_on:
+      - zabbix-tela
+    environment:
+      GF_PLUGINS_PREINSTALL_SYNC: alexanderzobnin-zabbix-app@6.13.0
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_USERS_DEFAULT_LANGUAGE: pt-BR
+      SENHA_DE_LEITURA: ${SENHA_DE_LEITURA:?acrescente a SENHA_DE_LEITURA no arquivo .env}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/paineis:/var/lib/grafana/paineis:ro
+      - ./scripts:/scripts:ro
+      - dados-do-grafana:/var/lib/grafana
+    ports:
+      - "127.0.0.1:13000:3000"
+
 volumes:
   dados-do-banco:
+  dados-do-grafana:
+  disco:

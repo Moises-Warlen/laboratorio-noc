@@ -1,0 +1,5 @@
+# Liga o plugin que faz o Grafana entender o Zabbix.
+apiVersion: 1
+apps:
+  - type: alexanderzobnin-zabbix-app
+    disabled: false

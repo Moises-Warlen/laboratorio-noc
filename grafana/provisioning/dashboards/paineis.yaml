@@ -1,0 +1,7 @@
+# Carrega os painéis salvos na pasta grafana/paineis.
+apiVersion: 1
+providers:
+  - name: Laboratório NOC
+    type: file
+    options:
+      path: /var/lib/grafana/paineis
